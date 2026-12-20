@@ -65,7 +65,16 @@ def strict_json_schema(model: type[BaseModel]) -> dict[str, Any]:
         if isinstance(node, dict):
             if "$ref" in node:
                 return walk(copy.deepcopy(defs[node["$ref"].split("/")[-1]]))
-            out = {k: walk(v) for k, v in node.items() if k not in drop}
+            out: dict[str, Any] = {}
+            for k, v in node.items():
+                # `properties` keys are field names (which may legitimately be
+                # "title", "default", ...), not schema keywords: never drop them.
+                if k == "properties" and isinstance(v, dict):
+                    out["properties"] = {pk: walk(pv) for pk, pv in v.items()}
+                elif k in drop:
+                    continue
+                else:
+                    out[k] = walk(v)
             if out.get("type") == "object" and "properties" in out:
                 out["required"] = list(out["properties"].keys())
                 out["additionalProperties"] = False
