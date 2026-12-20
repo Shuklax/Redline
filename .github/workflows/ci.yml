@@ -1,0 +1,126 @@
+name: ci
+
+on:
+  push:
+    branches: [main, release/dev]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_models:
+        description: "Run a live eval against these models (needs API key secrets)"
+        required: false
+        default: "anthropic:claude-opus-5-5,anthropic:claude-haiku-5-5"
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend · lint · test · coverage · eval gate
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: redline
+          POSTGRES_PASSWORD: redline
+          POSTGRES_DB: redline
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U redline" --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      REDLINE_DATABASE_URL: postgresql+psycopg://redline:redline@localhost:5432/redline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Unit + API tests with coverage (against Postgres + pgvector)
+        run: pytest --cov=redline --cov-report=xml --cov-report=term-missing
+      - name: Eval gate (fails the build if quality regresses)
+        run: |
+          MODELS=heuristic
+          # Gate LLM models too once their responses are recorded (make eval-record).
+          for f in evals/cassettes/*/spec.txt; do
+            if [ -f "$f" ]; then MODELS="$MODELS,replay:$(cat "$f")"; fi
+          done
+          echo "Evaluating: $MODELS"
+          python -m evals.run --models "$MODELS" --out evals/reports/ci.json --check evals/thresholds.yaml
+      - name: Publish eval report
+        if: always()
+        run: test -f evals/reports/ci.md && cat evals/reports/ci.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: backend/evals/reports/ci.*
+      - name: Upload backend coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-backend
+          path: backend/coverage.xml
+          if-no-files-found: error
+
+  web:
+    name: Web · lint · test · coverage · build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Test with coverage
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build
+      - name: Upload web coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-web
+          path: web/coverage/lcov.info
+          if-no-files-found: error
+
+  live-eval:
+    # Manual only: real API calls cost money. Produces a fresh report + cassettes as artifacts.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: |
+          SPECS=$(echo "${{ github.event.inputs.live_models }}" | sed 's/\([^,]*\)/record:\1/g')
+          python -m evals.run --models "heuristic,$SPECS" --out evals/reports/live.json
+          cat evals/reports/live.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-eval
+          path: |
+            backend/evals/reports/live.*
+            backend/evals/cassettes/
