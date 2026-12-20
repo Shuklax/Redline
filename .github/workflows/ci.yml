@@ -34,8 +34,8 @@ jobs:
     env:
       REDLINE_DATABASE_URL: postgresql+psycopg://redline:redline@localhost:5432/redline
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
           cache: pip
@@ -57,13 +57,13 @@ jobs:
       - name: Publish eval report
         if: always()
         run: test -f evals/reports/ci.md && cat evals/reports/ci.md >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: eval-report
           path: backend/evals/reports/ci.*
       - name: Upload backend coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: coverage-backend
@@ -77,8 +77,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: npm
@@ -91,7 +91,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Upload web coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: coverage-web
@@ -104,13 +104,11 @@ jobs:
     container:
       image: semgrep/semgrep
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Semgrep scan
         run: semgrep scan --config=auto --error --sarif --output=semgrep.sarif
-        env:
-          SEMGREP_RULES: p/ci p/python p/typescript p/secrets
       - name: Upload Semgrep SARIF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: semgrep-sarif
@@ -121,41 +119,36 @@ jobs:
     name: Secret scan · Gitleaks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  sonarqube:
-    name: SonarQube analysis
+  docker-build:
+    name: Docker build · ${{ matrix.name }}
     runs-on: ubuntu-latest
-    needs: [backend, web]
-    # Skip on forks: SONAR_TOKEN is not exposed to PRs from forks.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backend
+            context: ./backend
+          - name: web
+            context: ./web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Build image (no push)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          fetch-depth: 0
-      - name: Download backend coverage
-        uses: actions/download-artifact@v4
-        with:
-          name: coverage-backend
-          path: backend
-      - name: Download web coverage
-        uses: actions/download-artifact@v4
-        with:
-          name: coverage-web
-          path: web/coverage
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v4
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          # Set this repository/organisation variable for a self-hosted SonarQube.
-          # Leave unset to target SonarCloud (https://sonarcloud.io).
-          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          context: ${{ matrix.context }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
 
   live-eval:
     # Manual only: real API calls cost money. Produces a fresh report + cassettes as artifacts.
@@ -167,17 +160,18 @@ jobs:
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LIVE_MODELS: ${{ github.event.inputs.live_models }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - run: pip install -e .
       - run: |
-          SPECS=$(echo "${{ github.event.inputs.live_models }}" | sed 's/\([^,]*\)/record:\1/g')
+          SPECS=$(echo "$LIVE_MODELS" | sed 's/\([^,]*\)/record:\1/g')
           python -m evals.run --models "heuristic,$SPECS" --out evals/reports/live.json
           cat evals/reports/live.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: live-eval
           path: |
