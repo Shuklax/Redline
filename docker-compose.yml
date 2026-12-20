@@ -1,0 +1,63 @@
+name: redline
+
+x-backend-env: &backend-env
+  REDLINE_DATABASE_URL: postgresql+psycopg://redline:${POSTGRES_PASSWORD:-redline}@db:5432/redline
+  REDLINE_STORAGE_DIR: /data/storage
+  REDLINE_JWT_SECRET: ${REDLINE_JWT_SECRET:-change-me-to-a-long-random-string-in-production}
+  REDLINE_DEFAULT_MODEL: ${REDLINE_DEFAULT_MODEL:-heuristic}
+  REDLINE_ALLOWED_MODELS: ${REDLINE_ALLOWED_MODELS:-heuristic,anthropic:claude-opus-5-5,anthropic:claude-haiku-5-5,openai:gpt-5-mini}
+  REDLINE_METERLINE_URL: ${REDLINE_METERLINE_URL:-}
+  REDLINE_METERLINE_API_KEY: ${REDLINE_METERLINE_API_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: redline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-redline}
+      POSTGRES_DB: redline
+    ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"]  # host access for debugging only
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redline"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      <<: *backend-env
+      REDLINE_INLINE_JOBS: "false"
+    volumes: [storage:/data/storage]
+    ports: ["${API_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      retries: 20
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "redline.worker"]
+    environment: *backend-env
+    volumes: [storage:/data/storage]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build:
+      context: ./web
+      args:
+        BACKEND_URL: http://api:8000
+    environment:
+      BACKEND_URL: http://api:8000
+    ports: ["${WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  storage:
