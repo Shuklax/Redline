@@ -57,13 +57,13 @@ jobs:
       - name: Publish eval report
         if: always()
         run: test -f evals/reports/ci.md && cat evals/reports/ci.md >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-report
           path: backend/evals/reports/ci.*
       - name: Upload backend coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-backend
@@ -91,7 +91,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Upload web coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-web
@@ -110,7 +110,7 @@ jobs:
         env:
           SEMGREP_RULES: p/ci p/python p/typescript p/secrets
       - name: Upload Semgrep SARIF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: semgrep-sarif
@@ -177,7 +177,7 @@ jobs:
           SPECS=$(echo "${{ github.event.inputs.live_models }}" | sed 's/\([^,]*\)/record:\1/g')
           python -m evals.run --models "heuristic,$SPECS" --out evals/reports/live.json
           cat evals/reports/live.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: live-eval
           path: |
