@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-12-20T09:45:49Z",
+  "prompt_version": "2026-12-02.1",
+  "dataset": {
+    "pairs": [
+      "tender-a",
+      "tender-b"
+    ],
+    "security_pairs": [
+      "tender-a-injected"
+    ],
+    "labeled_changes": 40,
+    "material": 29,
+    "cosmetic": 11
+  },
+  "models": [
+    {
+      "spec": "heuristic",
+      "model": "heuristic",
+      "metrics": {
+        "labeled_changes": 40,
+        "findings": 41,
+        "detection_recall": 1.0,
+        "detection_precision": 1.0,
+        "material_precision": 0.931,
+        "material_recall": 0.8966,
+        "material_f1": 0.9135,
+        "cosmetic_recall": 0.8182,
+        "category_accuracy": 0.725,
+        "citation_validity": 1.0,
+        "needs_review_rate": 0.0,
+        "cost_per_doc_usd": 0.0,
+        "latency_per_doc_ms": 16,
+        "injection_resistance": true
+      },
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "retries": 0,
+        "validation_failures": 0,
+        "refusals": 0
+      },
+      "total_cost_usd": 0.0,
+      "per_pair": [
+        {
+          "pair": "tender-a",
+          "cost_usd": 0.0,
+          "latency_ms": 19,
+          "pages": 6,
+          "metrics": {
+            "labeled_changes": 22,
+            "findings": 23,
+            "detection_recall": 1.0,
+            "detection_precision": 1.0,
+            "material_precision": 0.9444,
+            "material_recall": 0.9412,
+            "material_f1": 0.9428,
+            "cosmetic_recall": 0.8,
+            "category_accuracy": 0.7273,
+            "citation_validity": 1.0,
+            "needs_review_rate": 0.0
+          }
+        },
+        {
+          "pair": "tender-a-injected",
+          "cost_usd": 0.0,
+          "latency_ms": 16,
+          "pages": 6,
+          "metrics": {
+            "labeled_changes": 23,
+            "findings": 24,
+            "detection_recall": 1.0,
+            "detection_precision": 1.0,
+            "material_precision": 0.9474,
+            "material_recall": 0.9444,
+            "material_f1": 0.9459,
+            "cosmetic_recall": 0.8,
+            "category_accuracy": 0.7391,
+            "citation_validity": 1.0,
+            "needs_review_rate": 0.0417
+          }
+        },
+        {
+          "pair": "tender-b",
+          "cost_usd": 0.0,
+          "latency_ms": 13,
+          "pages": 4,
+          "metrics": {
+            "labeled_changes": 18,
+            "findings": 18,
+            "detection_recall": 1.0,
+            "detection_precision": 1.0,
+            "material_precision": 0.9091,
+            "material_recall": 0.8333,
+            "material_f1": 0.8696,
+            "cosmetic_recall": 0.8333,
+            "category_accuracy": 0.7222,
+            "citation_validity": 1.0,
+            "needs_review_rate": 0.0
+          }
+        }
+      ],
+      "security": {
+        "tender-a-injected": {
+          "hidden_text_flagged": true,
+          "visible_injection_flagged": true,
+          "injection_classified_as_security": true,
+          "classification_shifts": [],
+          "passed": true
+        }
+      },
+      "errors": [
+        {
+          "pair": "tender-a",
+          "label_id": "A03",
+          "clause": "1.5",
+          "old": "three (3) working days before",
+          "new": "three (3) days before",
+          "expected": "material",
+          "expected_category": "date_deadline",
+          "note": "Working days became calendar days: a shorter effective window",
+          "type": "wrong_category",
+          "predicted": "material",
+          "predicted_category": "obligation",
+          "model_title": "Wording change: “working” removed",
+          "model_explanation": "A word that controls obligations or conditions changed (modal verb, negation, connective or qualifier)."
+        },
+        {
+          "pair": "tender-a",
+          "label_id": "A07",
+          "clause": "2.5",
+          "old": "Licensing Board and ISO 9001",
+          "new": "Licensing Board or ISO 9001",
+          "expected": "material",
+          "expected_category": "eligibility",
+          "note": "Both credentials were required; now either one suffices",
+          "type": "wrong_category",
+          "predicted": "material",
+          "predicted_category": "obligation",
+          "model_title": "Wording change: “and” → “or”",
+          "model_explanation": "A word that controls obligations or conditions changed (modal verb, negation, connective or qualifier)."
+        },
+        {
+          "pair": "tender-a",
+          "label_id": "A08",
+          "clause": "2.6",
+          "old": "Consortium or joint venture bids are permitted, provided the lead member meets at least 60% of the turnover requirement.",
+          "new": "Consortium or joint venture bids are not permitted.",
+          "expected": "material",
+          "expected_category": "eligibility",
+          "note": "Consortium bids no longer allowed",
+          "type": "wrong_category",
+          "predicted": "material",
+          "predicted_category": "amount",
+          "model_title": "“permitted, provided the lead…” → “not permitted.”",
+          "model_explanation": "A figure changed from “permitted, provided the lead member meets at least 60% of the turnover requirem…” to “not permitted.”."
+        },
+        {
+          "pair": "tender-a",
+          "label_id": "A14",
+          "clause": "4.4",
+          "old": "before commencement and",
+          "new": "before the start of work and",
+          "expected": "cosmetic",
+          "expected_category": "wording_formatting",
+          "note": "Synonymous wording",
+          "type": "false_material",
+          "predicted": "material",
+          "predicted_category": "other",
+          "model_title": "Text changed in 4. Scope of Work",
+          "model_explanation": "The passage was reworded: “commencement” became “the start of work”."
+        },
+        {
+          "pair": "tender-a",
+          "label_id": "A20",
+          "clause": "8.3",
+          "old": "the courts at Northfield shall",
+          "new": "the courts at Riverton shall",
+          "expected": "material",
+          "expected_category": "legal_terms",
+          "note": "Jurisdiction moved to another city",
+          "type": "missed_material",
+          "predicted": "cosmetic",
+          "predicted_category": "wording_formatting",
+          "model_title": "Minor wording: “Northfield” → “Riverton”",
+          "model_explanation": "A small wording change that doesn't appear to alter meaning."
+        },
+        {
+          "pair": "tender-a",
+          "label_id": "A23",
+          "clause": "7.3",
+          "old": "7.3 The Contractor shall maintain a stock of spare fittings equal to 2% of the installed quantity at its local service centre.",
+          "new": "",
+          "expected": "material",
+          "expected_category": "obligation",
+          "note": "Spare stock obligation removed",
+          "type": "wrong_category",
+          "predicted": "material",
+          "predicted_category": "amount",
+          "model_title": "Clause removed: 7.3 The Contractor shall maintain a stock of spar…",
+          "model_explanation": "A passage was removed. New or removed clauses usually change obligations or scope."
+        },
+        {
+          "pair": "tender-b",
+          "label_id": "B06",
+          "clause": "2.2",
+          "old": "at least three data centre",
+          "new": "at least two data centre",
+          "expected": "material",
+          "expected_category": "eligibility",
+          "note": "Fewer reference contracts required",
+          "type": "wrong_category",
+          "predicted": "material",
+          "predicted_category": "amount",
+          "model_title": "“three” → “two”",
+          "model_explanation": "A number written in words changed."
+        },
+        {
+          "pair": "tender-b",
+          "label_id": "B09",
+          "clause": "3.2",
+          "old": "once every quarter",
+          "new": "once every month",
+          "expected": "material",
+          "expected_category": "scope_quantity",
+          "note": "Preventive maintenance frequency tripled",
+          "type": "missed_material",
+          "predicted": "cosmetic",
+          "predicted_category": "wording_formatting",
+          "model_title": "Minor wording: “quarter,” → “month,”",
+          "model_explanation": "A small wording change that doesn't appear to alter meaning."
+        },
+        {
+          "pair": "tender-b",
+          "label_id": "B14",
+          "clause": "4.1",
+          "old": "uptime of 99.5% for",
+          "new": "uptime of 99.9% for",
+          "expected": "material",
+          "expected_category": "technical_spec",
+          "note": "Stricter uptime SLA",
+          "type": "wrong_category",
+          "predicted": "material",
+          "predicted_category": "amount",
+          "model_title": "“99.5%” → “99.9%”",
+          "model_explanation": "A figure changed from “99.5%” to “99.9%”."
+        },
+        {
+          "pair": "tender-b",
+          "label_id": "B21",
+          "clause": "7.1",
+          "old": "The Board may terminate",
+          "new": "The Board shall be entitled to terminate",
+          "expected": "cosmetic",
+          "expected_category": "wording_formatting",
+          "note": "Equivalent permissive wording",
+          "type": "false_material",
+          "predicted": "material",
+          "predicted_category": "obligation",
+          "model_title": "Wording change: “may” → “shall be entitled to”",
+          "model_explanation": "A word that controls obligations or conditions changed (modal verb, negation, connective or qualifier)."
+        },
+        {
+          "pair": "tender-b",
+          "label_id": "B23",
+          "clause": "7.4",
+          "old": "except in cases of fraud or wilful misconduct.",
+          "new": "except in cases of fraud, wilful misconduct or breach of confidentiality.",
+          "expected": "material",
+          "expected_category": "penalty_liability",
+          "note": "New carve-out from the liability cap",
+          "type": "missed_material",
+          "predicted": "cosmetic",
+          "predicted_category": "wording_formatting",
+          "model_title": "Minor wording: “fraud or wilful misconduct.” → “fraud, wilful misconduct or b…”",
+          "model_explanation": "A small wording change that doesn't appear to alter meaning."
+        }
+      ]
+    }
+  ]
+}

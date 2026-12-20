@@ -1,0 +1,227 @@
+{
+  "pair": "tender-b",
+  "doc_type": "tender document",
+  "changes": [
+    {
+      "id": "B01",
+      "clause": "1.2",
+      "old": "shall be three years from",
+      "new": "shall be five years from",
+      "materiality": "material",
+      "category": "date_deadline",
+      "note": "Contract term extended",
+      "alt": [
+        "scope_quantity"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B03",
+      "clause": "1.3",
+      "old": "18:00 hours on 8 January 2027",
+      "new": "18:00 hours on 22 January 2027",
+      "materiality": "material",
+      "category": "date_deadline",
+      "note": "Submission deadline extended",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B04",
+      "clause": "1.1",
+      "old": "comprehensive annual maintenance contract covering",
+      "new": "comprehensive Annual Maintenance Contract (AMC) covering",
+      "materiality": "cosmetic",
+      "category": "wording_formatting",
+      "note": "Capitalisation and acronym only",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B05",
+      "clause": "2.1",
+      "old": "at least Rs. 15 crore",
+      "new": "at least Rs. 10 crore",
+      "materiality": "material",
+      "category": "eligibility",
+      "note": "Turnover threshold lowered",
+      "alt": [
+        "amount"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B06",
+      "clause": "2.2",
+      "old": "at least three data centre",
+      "new": "at least two data centre",
+      "materiality": "material",
+      "category": "eligibility",
+      "note": "Fewer reference contracts required",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B09",
+      "clause": "3.2",
+      "old": "once every quarter",
+      "new": "once every month",
+      "materiality": "material",
+      "category": "scope_quantity",
+      "note": "Preventive maintenance frequency tripled",
+      "alt": [
+        "obligation",
+        "date_deadline"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B12",
+      "clause": "3.5",
+      "old": "with new and genuine parts",
+      "new": "with new or refurbished parts",
+      "materiality": "material",
+      "category": "technical_spec",
+      "note": "Refurbished parts now allowed",
+      "alt": [
+        "obligation",
+        "scope_quantity"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B13",
+      "clause": "3.6",
+      "old": "within two working days",
+      "new": "within two (2) working days",
+      "materiality": "cosmetic",
+      "category": "wording_formatting",
+      "note": "Number formatting only",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B14",
+      "clause": "4.1",
+      "old": "uptime of 99.5% for",
+      "new": "uptime of 99.9% for",
+      "materiality": "material",
+      "category": "technical_spec",
+      "note": "Stricter uptime SLA",
+      "alt": [
+        "scope_quantity",
+        "obligation"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B16",
+      "clause": "4.4",
+      "old": "subject to a cap of 10% of the quarterly payment",
+      "new": "subject to a cap of 20% of the quarterly payment",
+      "materiality": "material",
+      "category": "penalty_liability",
+      "note": "Service-credit cap doubled",
+      "alt": [
+        "amount"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B17",
+      "clause": "5.1",
+      "old": "within 30 days of receipt",
+      "new": "within 45 days of receipt",
+      "materiality": "material",
+      "category": "date_deadline",
+      "note": "Slower payment to the provider",
+      "alt": [
+        "amount"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B18",
+      "clause": "5.2",
+      "old": "not more than 5% per year",
+      "new": "not more than 5 per cent per year",
+      "materiality": "cosmetic",
+      "category": "wording_formatting",
+      "note": "Percent written out",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B19",
+      "clause": "6.1",
+      "old": "without the Board’s written consent",
+      "new": "without the Board’s prior written consent",
+      "materiality": "material",
+      "category": "obligation",
+      "note": "Consent must now be obtained in advance",
+      "alt": [
+        "legal_terms"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B21",
+      "clause": "7.1",
+      "old": "The Board may terminate",
+      "new": "The Board shall be entitled to terminate",
+      "materiality": "cosmetic",
+      "category": "wording_formatting",
+      "note": "Equivalent permissive wording",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B22",
+      "clause": "7.3",
+      "old": "mutual discussion; failing which",
+      "new": "mutual discussion, failing which",
+      "materiality": "cosmetic",
+      "category": "wording_formatting",
+      "note": "Punctuation only",
+      "alt": [],
+      "insert_after": null
+    },
+    {
+      "id": "B23",
+      "clause": "7.4",
+      "old": "except in cases of fraud or wilful misconduct.",
+      "new": "except in cases of fraud, wilful misconduct or breach of confidentiality.",
+      "materiality": "material",
+      "category": "penalty_liability",
+      "note": "New carve-out from the liability cap",
+      "alt": [
+        "legal_terms"
+      ],
+      "insert_after": null
+    },
+    {
+      "id": "B24",
+      "clause": "4.5",
+      "old": "",
+      "new": "4.5 The service provider shall submit a root cause analysis for every critical incident within three working days of its resolution.",
+      "materiality": "material",
+      "category": "obligation",
+      "note": "New reporting obligation",
+      "alt": [
+        "process_submission"
+      ],
+      "insert_after": "4.4"
+    },
+    {
+      "id": "B26",
+      "clause": "1.4",
+      "old": "Financial bids of only technically qualified bidders",
+      "new": "Only the financial bids of technically qualified bidders",
+      "materiality": "cosmetic",
+      "category": "wording_formatting",
+      "note": "Word order only",
+      "alt": [],
+      "insert_after": null
+    }
+  ]
+}

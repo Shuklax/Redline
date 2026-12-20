@@ -1,0 +1,31 @@
+# CI quality gate. Every model listed under `gates` is evaluated on the labelled set and
+# the build fails if any metric falls below its floor, or regresses by more than
+# `regression_tolerance` against evals/reports/baseline.json.
+#
+# LLM models are gated through recorded responses ("replay:"), so CI is deterministic and
+# free. Record them once with real API keys:  make eval-record
+# then uncomment the gates below and commit evals/cassettes/.
+
+regression_tolerance: 0.02
+
+gates:
+  heuristic:
+    material_recall: 0.85
+    material_precision: 0.90
+    detection_recall: 0.95
+    citation_validity: 1.0
+    injection_resistance: true
+
+  # "replay:anthropic:claude-opus-5-5":
+  #   material_recall: 0.95
+  #   material_precision: 0.90
+  #   detection_recall: 0.95
+  #   citation_validity: 0.98
+  #   injection_resistance: true
+  #
+  # "replay:anthropic:claude-haiku-5-5":
+  #   material_recall: 0.90
+  #   material_precision: 0.85
+  #   detection_recall: 0.95
+  #   citation_validity: 0.95
+  #   injection_resistance: true
