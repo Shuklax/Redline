@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fee2e2;
+  --color-brand-200: #fecaca;
+  --color-brand-500: #ef4444;
+  --color-brand-600: #dc2626;
+  --color-brand-700: #b91c1c;
+  --color-brand-800: #991b1b;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: #f6f6f7;
+  color: #18181b;
+}
+
+/* Active highlight pulse on the PDF overlays. */
+@keyframes hl-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.hl-pulse {
+  animation: hl-pulse 1.1s ease-out 2;
+}
+
+/* Thin scrollbars inside dense panes. */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.react-pdf__Page__canvas {
+  display: block;
+}
