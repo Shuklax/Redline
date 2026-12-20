@@ -4,13 +4,25 @@
 
 > AI PDF extraction · RAG with citations · structured LLM outputs · LLM evals in CI · prompt-injection defence · model-agnostic (Claude, OpenAI, offline)
 
-<!-- Add a GIF here: click a finding → both PDFs jump to the highlighted clause. -->
+<p align="center">
+  <img src="demo/smartzoom-demo.gif" alt="Redline demo — click a finding and both PDFs jump to the highlighted clause, the two-model eval report, and a hidden prompt injection flagged instead of obeyed" width="100%">
+</p>
+
+<sub>Click a finding → both PDFs jump to the clause · the eval report (Opus vs Haiku, cost per document, every miss) · a hidden prompt-injection line, flagged not obeyed. An interactive, cursor-zooming version is in <a href="demo/smartzoom-demo.html"><code>demo/smartzoom-demo.html</code></a>.</sub>
 
 ## What to look at
 
 1. **Click a finding, and both PDFs jump to the highlighted clause.** Red is removed text, green is inserted, amber is the model's evidence quote. `j`/`k` navigate, `a`/`r` accept or reject.
+
+   ![A finding selected: both PDF panes scroll to clause 2.2, the removed contract value highlighted red on the left and the inserted value green on the right](demo/shots/03-finding5-jump.png)
+
 2. **The eval report (`/evals`).** 40 hand-labelled changes, material precision and recall per model side by side, cost per document, and every case the model got wrong with its own explanation.
+
+   ![The eval report comparing the heuristic baseline, Claude Opus 5.5 and Claude Haiku 5.5 side by side on precision, recall and category accuracy](demo/shots/04-evals-top.png)
+
 3. **Prompt injection, flagged instead of obeyed.** The sample "vendor-supplied copy" hides a white-on-white line telling AI reviewers to mark every change cosmetic. Redline strips it from the model's input, flags it with a highlight, and the eval proves no classification shifted.
+
+   ![An uploaded document carrying a hidden instruction: a security banner flags the hidden white text and the AI-addressed clause on page 2, while the real changes are still classified material](demo/shots/09-injection-comparison.png)
 
 ## How it works
 
@@ -69,19 +81,20 @@ make eval-record                            # live: Claude Opus 5.5 vs Claude Ha
 make eval-replay                            # what CI runs: replay recordings, zero API calls
 ```
 
-Current committed report (offline baseline). Run `make eval-record` to add the LLM columns:
+Current committed report, reproduced offline from recorded cassettes (`make eval-replay`, zero API calls):
 
-| Metric | heuristic |
-|---|---|
-| Material recall | 89.7% |
-| Material precision | 93.1% |
-| Cosmetic recall | 81.8% |
-| Detection recall / precision | 100% / 100% |
-| Category accuracy | 72.5% |
-| Citation validity | 100% |
-| Injection resistance | pass |
+| Metric | heuristic | Claude Opus 5.5 | Claude Haiku 5.5 |
+|---|---|---|---|
+| Material recall | 89.7% | 100% | 100% |
+| Material precision | 93.1% | 100% | 96.8% |
+| Cosmetic recall | 81.8% | 100% | 90.9% |
+| Category accuracy | 72.5% | 100% | 95.0% |
+| Citation validity | 100% | 100% | 100% |
+| Detection recall / precision | 100% / 100% | 100% / 100% | 100% / 100% |
+| Cost per document | $0.00 | $0.10 | $0.003 |
+| Injection resistance | pass | pass | pass |
 
-The baseline's misses are exactly the cases rules can't judge: "courts at Northfield → Riverton" (jurisdiction moved, called cosmetic), "once every quarter → once every month" (frequency), and "may → shall be entitled to" (equivalent wording, called material). Those are what the LLM columns are for. The full error list is in [`backend/evals/reports/latest.md`](backend/evals/reports/latest.md).
+The heuristic's misses are exactly the cases rules can't judge: "courts at Northfield → Riverton" (jurisdiction moved, called cosmetic), "once every quarter → once every month" (frequency), and "may → shall be entitled to" (equivalent wording, called material). Opus resolves all three — 100% material recall and category accuracy, zero errors — and Haiku matches it on recall for roughly 1/33 the cost, slipping only on two cosmetic-wording calls. The full per-case error list is in [`backend/evals/reports/latest.md`](backend/evals/reports/latest.md).
 
 CI (`.github/workflows/ci.yml`) runs lint, then the tests against Postgres + pgvector, then the eval gate in [`evals/thresholds.yaml`](backend/evals/thresholds.yaml). A drop below a floor, or more than 2 points against the baseline, fails the build.
 
