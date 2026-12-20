@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
 
 # ---- deps -------------------------------------------------------------------
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
 COPY package.json package-lock.json ./
 RUN npm ci
 
 # ---- build ------------------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 # next.config.ts bakes the /api rewrite target into the build output.
 ARG BACKEND_URL=http://api:8000
@@ -19,7 +19,7 @@ COPY . .
 RUN mkdir -p public && npm run build
 
 # ---- run --------------------------------------------------------------------
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
