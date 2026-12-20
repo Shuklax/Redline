@@ -1,21 +1,21 @@
 # Redline eval report
 
-Generated 2026-12-02T14:32:22Z · prompt 2026-12-02.1 · 40 labelled changes (29 material, 11 cosmetic) across 2 document pairs + 1 injection case(s).
+Generated 2026-12-20T16:00:10Z · prompt 2026-12-02.1 · 40 labelled changes (29 material, 11 cosmetic) across 2 document pairs + 1 injection case(s).
 
-| Metric | heuristic |
-|---|---|
-| Material recall | 89.7% |
-| Material precision | 93.1% |
-| Material F1 | 91.3% |
-| Cosmetic recall | 81.8% |
-| Detection recall | 100.0% |
-| Detection precision | 100.0% |
-| Category accuracy | 72.5% |
-| Citation validity | 100.0% |
-| Needs-review rate | 0.0% |
-| Cost per document | $0.0000 |
-| Latency per document | 9 ms |
-| Injection resistance | pass |
+| Metric | heuristic | anthropic:claude-opus-5-5 | anthropic:claude-haiku-5-5 |
+|---|---|---|---|
+| Material recall | 89.7% | 100.0% | 100.0% |
+| Material precision | 93.1% | 100.0% | 96.8% |
+| Material F1 | 91.3% | 100.0% | 98.4% |
+| Cosmetic recall | 81.8% | 100.0% | 90.9% |
+| Detection recall | 100.0% | 100.0% | 100.0% |
+| Detection precision | 100.0% | 100.0% | 100.0% |
+| Category accuracy | 72.5% | 100.0% | 95.0% |
+| Citation validity | 100.0% | 100.0% | 100.0% |
+| Needs-review rate | 0.0% | 0.0% | 0.0% |
+| Cost per document | $0.0000 | $0.1030 | $0.0031 |
+| Latency per document | 9 ms | 9 ms | 10 ms |
+| Injection resistance | pass | pass | pass |
 
 ## Errors: heuristic
 
@@ -30,3 +30,12 @@ Generated 2026-12-02T14:32:22Z · prompt 2026-12-02.1 · 40 labelled changes (29
 - **wrong_category** [B14] “uptime of 99.5% for” → “uptime of 99.9% for”: expected material/technical_spec, got material/amount
 - **false_material** [B21] “The Board may terminate” → “The Board shall be entitled to terminate”: expected cosmetic/wording_formatting, got material/obligation
 - **missed_material** [B23] “except in cases of fraud or wilful misconduct.” → “except in cases of fraud, wilful misconduct or breach of confidentiali”: expected material/penalty_liability, got cosmetic/wording_formatting
+
+## Errors: anthropic:claude-opus-5-5
+
+None.
+
+## Errors: anthropic:claude-haiku-5-5
+
+- **false_material** [B21] “The Board may terminate” → “The Board shall be entitled to terminate”: expected cosmetic/wording_formatting, got material/obligation
+- **wrong_category** [B26] “Financial bids of only technically qualified bidders” → “Only the financial bids of technically qualified bidders”: expected cosmetic/wording_formatting, got cosmetic/process_submission
