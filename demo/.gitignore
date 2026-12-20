@@ -1,0 +1,10 @@
+# Build-only helpers used to regenerate the demo (not needed in the repo)
+capture.html
+gifenc.esm.js
+node_modules/
+
+# Keep only the screenshots the README references; ignore the rest
+shots/*
+!shots/03-finding5-jump.png
+!shots/04-evals-top.png
+!shots/09-injection-comparison.png
